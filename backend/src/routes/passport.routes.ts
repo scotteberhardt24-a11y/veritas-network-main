@@ -1,5 +1,7 @@
 import { Router, Request, Response } from "express";
 import { prisma } from "../database/prisma.js";
+import { loadTruScoreEvents } from "../truscore/loadTruScoreEvents.js";
+import { computeTruScore } from "../truscore/computeTruScore.js";
 
 const router = Router();
 
@@ -12,115 +14,122 @@ function bandFromScore(score: number): string {
   return "Exemplary";
 }
 
-router.get("/:username/metadata", async (req: Request, res: Response) => {
-  try {
-    const username = String(req.params.username || "").trim();
-    if (!username) {
-      return res.status(400).json({ error: "username required" });
-    }
-    const user = await prisma.user.findUnique({
-      where: { username },
-      select: {
-        username: true,
-        trustScore: true,
-        role: true,
-        completedJobs: true,
-      },
-    });
-    if (!user) {
-      return res.status(404).json({ error: "User not found" });
-    }
-    res.setHeader("Content-Type", "application/json");
-    res.setHeader("Cache-Control", "public, max-age=300");
-    return res.json({
-      name: "Veritas Trust Passport - " + user.username,
-      description: "Score " + String(user.trustScore),
-      attributes: [
-        { trait_type: "Trust Score", value: user.trustScore },
-        { trait_type: "Role", value: String(user.role) },
-      ],
-      properties: {
-        schema: "veritas.passport.v1",
-        username: user.username,
-        trustScore: user.trustScore,
-      },
-    });
-  } catch (err) {
-    console.error("[passport] metadata error:", err);
-    return res.status(500).json({ error: "Failed to load metadata" });
-  }
-});
+async function buildPassportV1(username: string) {
+  const user = await prisma.user.findUnique({
+    where: { username },
+    select: {
+      id: true,
+      username: true,
+      role: true,
+      trustScore: true,
+      completedJobs: true,
+      createdAt: true,
+      flagged: true,
+    },
+  });
+  if (!user) return null;
 
+  const events = await loadTruScoreEvents(user.id);
+  const tru = computeTruScore(events);
+
+  return {
+    schema: "veritas.passport.v1",
+    id: user.id,
+    subject: {
+      userId: user.id,
+      username: user.username,
+      displayName: null,
+      role: user.role,
+    },
+    trust: {
+      score: tru.score,
+      band: tru.band ?? bandFromScore(tru.score),
+      algorithm: "truscore-v1",
+      asOf: tru.asOf,
+      breakdown: tru.breakdown,
+    },
+    stats: {
+      completedJobs: user.completedJobs,
+      memberSince: user.createdAt.toISOString(),
+    },
+    verification: {
+      level: "UNVERIFIED",
+      categories: {
+        RELIABILITY: null,
+        COMMUNICATION: null,
+        DELIVERY: null,
+        PAYMENT: null,
+        PROFESSIONALISM: null,
+      },
+    },
+    chain: {
+      network: "polygon",
+      contractAddress: process.env.CONTRACT_ADDRESS || null,
+      tokenId: null,
+      soulbound: true,
+    },
+    meta: {
+      version: 1,
+      issuedAt: new Date().toISOString(),
+      expiresAt: null,
+      issuer: "veritas-network",
+      revoked: !!user.flagged,
+    },
+  };
+}
+
+function buildMetadata(passport: NonNullable<Awaited<ReturnType<typeof buildPassportV1>>>) {
+  return {
+    name: `Veritas Trust Passport — ${passport.subject.username}`,
+    description: `Veritas Network Trust Passport for ${passport.subject.username}. Score ${passport.trust.score} (${passport.trust.band}).`,
+    external_url: `${process.env.PUBLIC_APP_URL || "https://veritas.network"}/passport/${passport.subject.username}`,
+    attributes: [
+      { trait_type: "Trust Score", value: passport.trust.score },
+      { trait_type: "Band", value: passport.trust.band },
+      { trait_type: "Completed Jobs", value: passport.stats.completedJobs },
+      { trait_type: "Algorithm", value: passport.trust.algorithm },
+      { trait_type: "Role", value: passport.subject.role },
+    ],
+    properties: {
+      schema: passport.schema,
+      username: passport.subject.username,
+      trustScore: passport.trust.score,
+      soulbound: true,
+      network: "Polygon",
+    },
+  };
+}
+
+/** GET /api/passport/:username */
 router.get("/:username", async (req: Request, res: Response) => {
   try {
     const username = String(req.params.username || "").trim();
-    if (!username) {
-      return res.status(400).json({ error: "username required" });
-    }
-    const user = await prisma.user.findUnique({
-      where: { username },
-      select: {
-        id: true,
-        username: true,
-        role: true,
-        trustScore: true,
-        completedJobs: true,
-        createdAt: true,
-        flagged: true,
-      },
-    });
-    if (!user) {
-      return res.status(404).json({ error: "User not found" });
-    }
-    const score = user.trustScore;
+    if (!username) return res.status(400).json({ error: "username required" });
+    const passport = await buildPassportV1(username);
+    if (!passport) return res.status(404).json({ error: "User not found" });
     res.setHeader("Cache-Control", "public, max-age=60");
-    return res.json({
-      schema: "veritas.passport.v1",
-      id: user.id,
-      subject: {
-        userId: user.id,
-        username: user.username,
-        displayName: null,
-        role: user.role,
-      },
-      trust: {
-        score: score,
-        band: bandFromScore(score),
-        algorithm: "truscore-v1",
-        asOf: new Date().toISOString(),
-        breakdown: { prior: 0, positiveSum: 0, penaltySum: 0 },
-      },
-      stats: {
-        completedJobs: user.completedJobs,
-        memberSince: user.createdAt.toISOString(),
-      },
-      verification: {
-        level: "UNVERIFIED",
-        categories: {
-          RELIABILITY: null,
-          COMMUNICATION: null,
-          DELIVERY: null,
-          PAYMENT: null,
-          PROFESSIONALISM: null,
-        },
-      },
-      chain: {
-        network: "polygon",
-        contractAddress: process.env.CONTRACT_ADDRESS || null,
-        tokenId: null,
-        soulbound: true,
-      },
-      meta: {
-        version: 1,
-        issuedAt: new Date().toISOString(),
-        expiresAt: null,
-        issuer: "veritas-network",
-        revoked: Boolean(user.flagged),
-      },
-    });
+    return res.json(passport);
   } catch (err) {
     console.error("[passport] GET error:", err);
     return res.status(500).json({ error: "Failed to load passport" });
+  }
+});
+
+/** GET /api/passport/:username/metadata */
+router.get("/:username/metadata", async (req: Request, res: Response) => {
+  try {
+router.get("/:username/metadata", ...);
+router.get("/:username", ...);
+ 
+   const username = String(req.params.username || "").trim();
+    const passport = await buildPassportV1(username);
+    if (!passport) return res.status(404).json({ error: "User not found" });
+    res.setHeader("Content-Type", "application/json");
+    res.setHeader("Cache-Control", "public, max-age=300");
+    return res.json(buildMetadata(passport));
+  } catch (err) {
+    console.error("[passport] metadata error:", err);
+    return res.status(500).json({ error: "Failed to load metadata" });
   }
 });
 
