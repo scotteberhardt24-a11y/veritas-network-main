@@ -84,8 +84,8 @@ export default function HomePage() {
           </Link>
         </div>
         <p style={{ marginTop: 16, fontSize: 14 }}>
-          <Link href="https://github.com/scotteberhardt24-a11y/Veritas-Identity-Protocol" style={{ color: "#64748b" }}>
-            Read the open protocol →
+           <Link href="/protocol" style={{ color: "#64748b" }}> 
+             Read the open protocol →
           </Link>
         </p>
       </section>
