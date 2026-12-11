@@ -14,7 +14,7 @@ import {
 // Public routes that don't need auth
 // ─────────────────────────────────────────
 const PUBLIC_ROUTES = [
-  "/", "/login", "/signup", "/pricing", "/blog",
+  "/", "/protocol", "/passport", "/login", "/signup", "/pricing", "/blog",
   "/waitlist", "/landing-v2", "/stats", "/badges",
   "/how-matching-works", "/escrow-simulator",
   "/mobile-preview", "/contact", "/help",
