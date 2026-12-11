@@ -1,3 +1,4 @@
+import passportRoutes from "./routes/passport.routes.js";
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
