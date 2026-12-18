@@ -82,6 +82,20 @@ export default function HomePage() {
           >
             Browse jobs
           </Link>
+          <Link
+  href="/login"
+  style={{
+    background: "transparent",
+    color: "#fff",
+    border: "1px solid #D4AF37",
+    padding: "12px 22px",
+    borderRadius: 8,
+    fontWeight: 600,
+    textDecoration: "none",
+  }}
+>
+  Log in
+</Link>
         </div>
         <p style={{ marginTop: 16, fontSize: 14 }}>
            <Link href="/protocol" style={{ color: "#64748b" }}> 
