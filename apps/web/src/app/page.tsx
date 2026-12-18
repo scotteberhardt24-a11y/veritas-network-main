@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { MARK_SRC } from "@/components/VeritasLogoData";
 
 export default function HomePage() {
   return (
@@ -14,17 +15,20 @@ export default function HomePage() {
           textAlign: "center",
         }}
       >
-        <p
+        <img
+          src={MARK_SRC}
+          alt="Veritas: Trust that travels"
+          width={220}
+          height={220}
           style={{
-            color: "#D4AF37",
-            fontSize: 13,
-            letterSpacing: 2,
-            textTransform: "uppercase",
-            marginBottom: 16,
+            display: "block",
+            margin: "0 auto 8px",
+            maxWidth: "70%",
+            height: "auto",
+            WebkitMaskImage: "radial-gradient(circle at center, #000 58%, transparent 72%)",
+            maskImage: "radial-gradient(circle at center, #000 58%, transparent 72%)",
           }}
-        >
-          Veritas Network
-        </p>
+        />
         <h1
           style={{
             fontSize: "clamp(2.2rem, 5vw, 3.4rem)",
@@ -96,6 +100,19 @@ export default function HomePage() {
 >
   Log in
 </Link>
+          <Link
+            href="/waitlist"
+            style={{
+              background: "#D4AF37",
+              color: "#000",
+              padding: "12px 22px",
+              borderRadius: 8,
+              fontWeight: 600,
+              textDecoration: "none",
+            }}
+          >
+            Join the waitlist
+          </Link>
         </div>
         <p style={{ marginTop: 16, fontSize: 14 }}>
            <Link href="/protocol" style={{ color: "#64748b" }}> 
@@ -230,3 +247,4 @@ export default function HomePage() {
     </main>
   );
 }
+
