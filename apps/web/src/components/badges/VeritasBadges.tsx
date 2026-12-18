@@ -1,4 +1,5 @@
 "use client";
+import { MARK_SRC } from "@/components/VeritasLogoData";
 import React from "react";
 
 interface BadgeProps { size?: number; score?: number; }
@@ -214,24 +215,14 @@ export function VeritasVerifiedBadge({ size = 120, score = 845 }: BadgeProps) {
 // VERITAS EMBLEM (logo mark)
 // ══════════════════════════════════════════
 export function VeritasEmblem({ size = 40 }: { size?: number }) {
-  const s = size;
   return (
-    <svg width={s} height={s} viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg"
-      style={{ filter: "drop-shadow(0 2px 6px rgba(212,175,55,0.4))", flexShrink: 0 }}>
-      <defs>
-        <linearGradient id="vem-gold" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#F5D97A"/>
-          <stop offset="100%" stopColor="#8B6914"/>
-        </linearGradient>
-        <linearGradient id="vem-blue" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#1a4a9e"/>
-          <stop offset="100%" stopColor="#0d2d6b"/>
-        </linearGradient>
-      </defs>
-      <path d="M50 4 L93 23 L93 60 Q93 84 50 96 Q7 84 7 60 L7 23 Z" fill="url(#vem-gold)"/>
-      <path d="M50 11 L86 27 L86 60 Q86 80 50 91 Q14 80 14 60 L14 27 Z" fill="url(#vem-blue)"/>
-      <text x="50" y="67" textAnchor="middle" fontSize="36" fontWeight="900" fill="#D4AF37" fontFamily="Arial,sans-serif">V</text>
-    </svg>
+    <img
+      src={MARK_SRC}
+      alt="Veritas"
+      width={size}
+      height={size}
+      style={{ borderRadius: size * 0.22, flexShrink: 0, objectFit: "cover" }}
+    />
   );
 }
 
