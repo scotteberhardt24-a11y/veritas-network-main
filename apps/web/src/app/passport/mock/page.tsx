@@ -6,7 +6,7 @@ export default function MockPassportPage() {
     <div style={{minHeight:"100vh",background:"#030d1e",color:"white",display:"flex",alignItems:"center",justifyContent:"center"}}>
       <div style={{textAlign:"center"}}>
         <h1>Mock Passport</h1>
-        <button onClick={()=>router.push("/")} style={{marginTop:16,padding:"10px 24px",background:"#1a6bff",border:"none",borderRadius:8,color:"white",cursor:"pointer"}}>Go to Passport</button>
+        <button onClick={()=>router.push("/")} style={{marginTop:16,padding:"10px 24px",background:"#1a6bff",border:"none",borderRadius:8,color:"white",cursor:"pointer"}}>Back to Home</button>
       </div>
     </div>
   );
